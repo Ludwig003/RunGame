@@ -88,6 +88,15 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .badge{align-self:center;background:var(--hot);font-weight:900;padding:6px 14px;border-radius:999px;font-size:14px;letter-spacing:.06em;text-transform:uppercase;animation:wob 1s ease-in-out infinite}
 @keyframes wob{50%{transform:scale(1.07) rotate(-2deg)}}
 #fatal p{line-height:1.5;opacity:.9}
+.tabs{display:flex}.tabs button{flex:1;padding:10px 12px;font-size:15px}
+.auth-form{display:flex;flex-direction:column;gap:10px}
+.auth-form input{width:100%;padding:14px 16px;border-radius:14px;border:1.5px solid var(--line);background:rgba(255,255,255,.08);color:#fff;font:inherit;font-size:17px;font-weight:700;outline:none;-webkit-user-select:text;user-select:text}
+.auth-form input::placeholder{color:rgba(255,255,255,.5);font-weight:600}
+.auth-form input:focus{border-color:var(--acc);background:rgba(255,255,255,.12)}
+.auth-err{color:#ff8a7a;font-size:14px;font-weight:700;line-height:1.35;text-align:left}
+.user-row{display:flex;align-items:center;justify-content:space-between;gap:10px;background:rgba(255,255,255,.07);border-radius:14px;padding:8px 8px 8px 14px;font-weight:800}
+#userName{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+#btnLogout{flex:none;font-size:13px;font-weight:800;padding:8px 12px;border-radius:10px;background:rgba(255,255,255,.12)}
 @media (min-aspect-ratio:6/5){
   .menu{align-items:flex-start;justify-content:center;gap:clamp(12px,3.5vh,30px);padding-left:max(6vw,env(safe-area-inset-left));
     background:linear-gradient(90deg,rgba(8,16,28,.72) 0%,rgba(8,16,28,.35) 42%,rgba(8,16,28,0) 64%)}
@@ -120,7 +129,30 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
   <div id="toast" class="toast"></div>
   <div id="count" class="count"></div>
 
-  <section id="menu" class="screen menu">
+  <section id="auth" class="screen menu hidden">
+    <header class="brand">
+      <h1 class="logo"><span>RAIL</span><span>RUSH</span></h1>
+      <p class="tagline" data-i="tagline"></p>
+    </header>
+    <div class="card">
+      <div class="seg tabs">
+        <button type="button" data-tab="login" data-i="login"></button>
+        <button type="button" data-tab="register" data-i="register"></button>
+      </div>
+      <form id="authForm" class="auth-form" novalidate>
+        <input id="authName" data-ph="username" maxlength="16" autocomplete="username" autocapitalize="off" spellcheck="false">
+        <input id="authPw" type="password" data-ph="password" maxlength="64" autocomplete="current-password">
+        <input id="authPw2" type="password" data-ph="password2" maxlength="64" autocomplete="new-password" class="hidden">
+        <p id="authErr" class="auth-err hidden"></p>
+        <button class="btn" id="authSubmit" type="submit"></button>
+      </form>
+      <p class="hint" data-i="localNote"></p>
+      <div class="row center">
+        <div class="seg"><button data-lang="hy">ՀԱՅ</button><button data-lang="ru">РУС</button><button data-lang="en">ENG</button></div>
+      </div>
+    </div>
+  </section>
+  <section id="menu" class="screen menu hidden">
     <header class="brand">
       <h1 class="logo"><span>RAIL</span><span>RUSH</span></h1>
       <p class="tagline" data-i="tagline"></p>
@@ -131,6 +163,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
         <div><small data-i="best"></small><b id="menuBest">0</b></div>
         <div><small data-i="total"></small><b><i class="coin sm"></i><span id="menuCoins">0</span></b></div>
       </div>
+      <div class="user-row"><span id="userName"></span><button id="btnLogout" data-i="logout"></button></div>
       <p class="hint" id="ctrlHint"></p>
       <div class="row">
         <div class="seg"><button data-lang="hy">ՀԱՅ</button><button data-lang="ru">РУС</button><button data-lang="en">ENG</button></div>
@@ -238,6 +271,23 @@ const STR = {
     noWebgl: 'Your browser does not support WebGL (3D graphics). Please try another browser.',
   },
 };
+const AUTH = {
+  hy: { login: 'Մուտք', register: 'Գրանցում', username: 'Անուն (3–16 նիշ)', password: 'Գաղտնաբառ', password2: 'Կրկնիր գաղտնաբառը',
+    logout: 'Դուրս գալ', hello: 'Բարև', rulesName: 'Անունը 3–16 նիշ է՝ տառեր, թվեր կամ _', rulesPw: 'Գաղտնաբառը առնվազն 4 նիշ պետք է լինի',
+    mismatch: 'Գաղտնաբառերը չեն համընկնում', exists: 'Այս անունով հաշիվ արդեն կա', badLogin: 'Սխալ անուն կամ գաղտնաբառ',
+    noCrypto: 'Բրաուզերը չի աջակցում գաղտնաբառի ապահով պահպանումը։ Բացիր խաղը HTTPS հասցեով։',
+    localNote: 'Հաշիվները պահվում են այս բրաուզերում։ Մեկ այլ սարքից մուտք գործել հնարավոր չէ։' },
+  ru: { login: 'Вход', register: 'Регистрация', username: 'Имя (3–16 символов)', password: 'Пароль', password2: 'Повторите пароль',
+    logout: 'Выйти', hello: 'Привет', rulesName: 'Имя: 3–16 символов — буквы, цифры или _', rulesPw: 'Пароль — минимум 4 символа',
+    mismatch: 'Пароли не совпадают', exists: 'Такой аккаунт уже есть', badLogin: 'Неверное имя или пароль',
+    noCrypto: 'Браузер не поддерживает безопасное хранение пароля. Откройте игру по HTTPS.',
+    localNote: 'Аккаунты хранятся только в этом браузере. С другого устройства войти нельзя.' },
+  en: { login: 'Log in', register: 'Sign up', username: 'Username (3–16 characters)', password: 'Password', password2: 'Repeat password',
+    logout: 'Log out', hello: 'Hi', rulesName: 'Username: 3–16 characters — letters, digits or _', rulesPw: 'Password must be at least 4 characters',
+    mismatch: 'Passwords do not match', exists: 'An account with this name already exists', badLogin: 'Wrong username or password',
+    noCrypto: 'This browser cannot store passwords securely. Open the game over HTTPS.',
+    localNote: 'Accounts are stored in this browser only. They cannot be used on another device.' },
+};
 const LANGS = ['hy', 'ru', 'en'];
 function detectLang() {
   const saved = store.get('rr_lang', null);
@@ -249,7 +299,7 @@ function detectLang() {
   return 'hy';
 }
 let lang = detectLang();
-const t = (k) => (STR[lang] && STR[lang][k]) || STR.en[k] || k;
+const t = (k) => (STR[lang] && STR[lang][k]) || (AUTH[lang] && AUTH[lang][k]) || STR.en[k] || AUTH.en[k] || k;
 
 function showFatal(msg) {
   $('fatalMsg').textContent = msg;
@@ -773,7 +823,7 @@ const P = { lane: 1, x: 0, y: 0, vy: 0, onGround: true, slideT: 0, jumpBuf: 0, c
 const powers = { magnet: 0, double: 0, shield: 0 };
 let coinStreak = 0, coinStreakT = 0, shake = 0, coinSpin = 0;
 let camBlend = 0, camBlendTarget = 0, groundSmooth = 0, countdownT = 0, overShownAt = 0;
-let best = store.get('rr_best', 0), bank = store.get('rr_coins', 0);
+let best = 0, bank = 0, currentKey = null, currentName = '';
 let god = false;
 
 const difficulty = () => clamp((speed - CONFIG.startSpeed) / (CONFIG.maxSpeed - CONFIG.startSpeed), 0, 1);
@@ -1097,6 +1147,8 @@ function refreshSoundBtns() { document.querySelectorAll('.snd').forEach((b) => {
 function applyLang() {
   document.documentElement.lang = lang;
   document.querySelectorAll('[data-i]').forEach((el) => { el.textContent = t(el.dataset.i); });
+  document.querySelectorAll('[data-ph]').forEach((el) => { el.placeholder = t(el.dataset.ph); });
+  refreshUserUI(); setAuthMode(authMode);
   $('ctrlHint').textContent = IS_TOUCH ? t('ctrlTouch') : t('ctrlKeys');
   document.querySelectorAll('[data-lang]').forEach((b) => b.classList.toggle('active', b.dataset.lang === lang));
 }
@@ -1108,7 +1160,83 @@ function toast(msg, color) {
   toastTimer = setTimeout(() => el.classList.remove('show'), 1200);
 }
 function showCount(n) { const el = $('count'); el.textContent = n; el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop'); }
-function showScreen(id) { for (const s of ['menu', 'pause', 'over']) $(s).classList.toggle('hidden', s !== id); }
+function showScreen(id) { for (const s of ['auth', 'menu', 'pause', 'over']) $(s).classList.toggle('hidden', s !== id); }
+
+/* ---------- accounts (sign-up / sign-in, stored in this browser) ---------- */
+const users = {
+  all() { return store.get('rr_users', {}); },
+  put(all) { store.set('rr_users', all); },
+};
+const hexOf = (buf) => [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, '0')).join('');
+const bytesOf = (h) => Uint8Array.from(h.match(/../g), (x) => parseInt(x, 16));
+async function hashPassword(pw, saltHex) {
+  const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(pw), 'PBKDF2', false, ['deriveBits']);
+  const bits = await crypto.subtle.deriveBits({ name: 'PBKDF2', salt: bytesOf(saltHex), iterations: 150000, hash: 'SHA-256' }, key, 256);
+  return hexOf(bits);
+}
+let authMode = 'login', authBusy = false;
+function setErr(key) { const el = $('authErr'); el.textContent = key ? t(key) : ''; el.classList.toggle('hidden', !key); }
+function setAuthMode(m) {
+  authMode = m; setErr(null);
+  $('authPw2').classList.toggle('hidden', m !== 'register');
+  $('authPw').setAttribute('autocomplete', m === 'register' ? 'new-password' : 'current-password');
+  $('authSubmit').textContent = t(m);
+  document.querySelectorAll('[data-tab]').forEach((b) => b.classList.toggle('active', b.dataset.tab === m));
+}
+function refreshUserUI() { $('userName').textContent = currentName ? `${t('hello')}, ${currentName}` : ''; }
+function enterApp(key, name) {
+  currentKey = key; currentName = name;
+  const u = users.all()[key];
+  best = u ? u.best : 0; bank = u ? u.coins : 0;
+  store.set('rr_session', key);
+  refreshUserUI(); updateMenuStats(); showScreen('menu');
+}
+function saveUser() {
+  if (!currentKey) return;
+  const all = users.all();
+  if (Object.hasOwn(all, currentKey)) { all[currentKey].best = best; all[currentKey].coins = bank; users.put(all); }
+}
+function signOut() {
+  currentKey = null; currentName = ''; best = 0; bank = 0;
+  store.set('rr_session', null);
+  setAuthMode('login'); showScreen('auth');
+}
+function restoreSession() {
+  const k = store.get('rr_session', null), all = users.all();
+  if (k && Object.hasOwn(all, k)) enterApp(k, all[k].name);
+  else { setAuthMode('login'); showScreen('auth'); }
+}
+$('authForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  if (authBusy) return;
+  const name = $('authName').value.trim(), pw = $('authPw').value, pw2 = $('authPw2').value;
+  if (!(window.crypto && crypto.subtle)) return setErr('noCrypto');
+  authBusy = true;
+  try {
+    const all = users.all(), key = name.toLowerCase();
+    if (authMode === 'register') {
+      if (!/^[\p{L}\p{N}_]{3,16}$/u.test(name)) return setErr('rulesName');
+      if (pw.length < 4) return setErr('rulesPw');
+      if (pw !== pw2) return setErr('mismatch');
+      if (Object.hasOwn(all, key)) return setErr('exists');
+      const salt = hexOf(crypto.getRandomValues(new Uint8Array(16)));
+      all[key] = { name, salt, hash: await hashPassword(pw, salt), best: 0, coins: 0, created: Date.now() };
+      users.put(all);
+      enterApp(key, name);
+    } else {
+      const u = Object.hasOwn(all, key) ? all[key] : null;
+      if (!u || (await hashPassword(pw, u.salt)) !== u.hash) return setErr('badLogin');
+      enterApp(key, u.name);
+    }
+    $('authPw').value = ''; $('authPw2').value = '';
+  } catch (err) {
+    setErr('noCrypto');
+  } finally {
+    authBusy = false;
+  }
+});
+document.querySelectorAll('[data-tab]').forEach((b) => b.addEventListener('click', () => setAuthMode(b.dataset.tab)));
+$('btnLogout').onclick = signOut;
 
 /* ---------- flow ---------- */
 function clearWorld() {
@@ -1143,15 +1271,15 @@ function resumeGame() {
 function gameOver() {
   state = 'over'; overShownAt = time;
   const s = Math.floor(score), isBest = s > best;
-  if (isBest) { best = s; store.set('rr_best', best); }
-  bank += runCoins; store.set('rr_coins', bank);
+  if (isBest) best = s;
+  bank += runCoins; saveUser();
   $('overScore').textContent = s; $('overCoins').textContent = runCoins; $('overBest').textContent = best;
   $('newBest').classList.toggle('hidden', !isBest);
   showScreen('over');
 }
 function toMenu() {
   clearWorld(); state = 'menu'; speed = 11; camBlendTarget = 0;
-  $('hud').classList.add('hidden'); showScreen('menu'); updateMenuStats(); sound.stopMusic();
+  $('hud').classList.add('hidden'); showScreen(currentKey ? 'menu' : 'auth'); updateMenuStats(); sound.stopMusic();
 }
 async function share() {
   const url = location.href.split('#')[0].split('?')[0];
@@ -1164,6 +1292,7 @@ async function share() {
 
 /* ---------- input ---------- */
 addEventListener('keydown', (e) => {
+  if (e.target && e.target.tagName === 'INPUT') return;
   const c = e.code;
   if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Space'].includes(c)) e.preventDefault();
   sound.unlock();
@@ -1252,7 +1381,7 @@ function frame(now) {
   renderer.render(scene, camera);
 }
 
-onResize(); applyLang(); refreshSoundBtns(); updateMenuStats();
+onResize(); applyLang(); refreshSoundBtns(); restoreSession();
 requestAnimationFrame(frame);
 window.__railRushReady = true;
 
